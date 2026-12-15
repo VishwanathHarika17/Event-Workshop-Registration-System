@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventPulse | Event & Workshop Registration System</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">
+            <i class="fa-solid fa-bolt-lightning"></i>
+          </div>
+          <div class="logo-text">
+            <h2>Event<span>Pulse</span></h2>
+            <span class="sub-text">Registration & Ops Hub</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-section-title">EXPLORE & DISCOVER</div>
+        <button class="nav-item active" data-tab="overview">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="events">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Events & Workshops</span>
+          <span class="badge" id="badge-events-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="calendar" id="nav-calendar">
+          <i class="fa-solid fa-calendar-alt"></i>
+          <span>Event Calendar</span>
+        </button>
+        <button class="nav-item" data-tab="portal">
+          <i class="fa-solid fa-ticket"></i>
+          <span>Attendee Booking</span>
+        </button>
+        <button class="nav-item" data-tab="verify-credential">
+          <i class="fa-solid fa-stamp"></i>
+          <span>Verify Credential</span>
+        </button>
+
+        <div class="nav-section-title student-nav-section" id="student-menu-title">STUDENT PORTAL</div>
+        <button class="nav-item" data-tab="recommendations" id="nav-recommendations">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Recommended For You</span>
+        </button>
+        <button class="nav-item" data-tab="my-registrations" id="nav-my-tickets">
+          <i class="fa-solid fa-id-badge"></i>
+          <span>My Tickets & Passes</span>
+          <span class="badge" id="badge-my-tickets-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="certificates" id="nav-certificates">
+          <i class="fa-solid fa-award"></i>
+          <span>My Certificates</span>
+          <span class="badge" id="badge-certs-count">0</span>
+        </button>
+
+        <div class="nav-section-title admin-nav-section" id="admin-menu-title">ADMIN & OPS</div>
+        <button class="nav-item" data-tab="registrations" id="nav-all-registrations">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>Participant Manifest</span>
+          <span class="badge" id="badge-regs-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="feedback-admin" id="nav-feedback-admin">
+          <i class="fa-solid fa-star-half-stroke"></i>
+          <span>Feedback & Ratings</span>
+        </button>
+        <button class="nav-item" data-tab="scanner" id="nav-scanner">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>QR Check-In Station</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-status-box">
+          <div class="status-indicator online"></div>
+          <div>
+            <div class="status-title">System Status</div>
+            <div class="status-desc" id="system-status-text">SQLite &bull; Concurrency Safe</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-block admin-only" id="btn-reseed-demo" title="Reset sample data">
+          <i class="fa-solid fa-rotate-right"></i> Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="top-navbar">
+        <div class="navbar-left">
+          <button class="mobile-toggle" id="mobile-toggle">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="page-title-area">
+            <h1 id="page-title">Dashboard Overview</h1>
+            <p id="page-subtitle">Real-time metrics, attendee engagement, and event performance</p>
+          </div>
+        </div>
+
+        <div class="navbar-right">
+          <!-- Action Buttons -->
+          <div class="action-buttons-group">
+            <button class="btn btn-primary admin-only" id="btn-open-create-event">
+              <i class="fa-solid fa-plus"></i> Create Event
+            </button>
+            <button class="btn btn-accent" id="btn-open-register-modal">
+              <i class="fa-solid fa-user-plus"></i> Quick Register
+            </button>
+            <button class="btn btn-outline admin-only" id="btn-export-csv" title="Download Registrations CSV">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+          </div>
+
+          <!-- Notification Bell Widget -->
+          <div class="notification-widget-wrap" id="notification-bell-wrap" style="display: none;">
+            <button class="btn btn-outline btn-sm btn-icon" id="btn-open-notifications" title="In-App Notifications">
+              <i class="fa-solid fa-bell"></i>
+              <span class="badge-dot" id="badge-notifications-count" style="display: none;"></span>
+            </button>
+          </div>
+
+          <!-- User Authentication Profile Widget -->
+          <div class="user-auth-area" id="user-auth-area">
+            <!-- Rendered dynamically by script.js: either Login Button or User Profile pill -->
+            <button class="btn btn-secondary btn-sm" id="btn-open-auth-modal">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body Tabs -->
+      <main class="content-container">
+        
+        <!-- ================= TAB 1: OVERVIEW ================= -->
+        <section id="tab-overview" class="tab-content active">
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card" data-card="events">
+              <div class="kpi-icon icon-blue">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Active Events</span>
+                <div class="kpi-value-row">
+                  <h3 class="kpi-value" id="kpi-total-events">0</h3>
+                  <span class="kpi-trend positive" id="kpi-events-sub">0 Upcoming</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-card" data-card="registrations">
+              <div class="kpi-icon icon-emerald">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Total Registrations</span>
+                <div class="kpi-value-row">
+                  <h3 class="kpi-value" id="kpi-total-registrations">0</h3>
+                  <span class="kpi-trend positive" id="kpi-regs-sub">Active attendees</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-card" data-card="checkins">
+              <div class="kpi-icon icon-violet">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Check-in Rate</span>
+                <div class="kpi-value-row">
+                  <h3 class="kpi-value" id="kpi-checkin-rate">0%</h3>
+                  <span class="kpi-trend neutral" id="kpi-checkins-count">0 Checked-in</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-card" data-card="revenue">
+              <div class="kpi-icon icon-amber">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Estimated Revenue</span>
+                <div class="kpi-value-row">
+                  <h3 class="kpi-value" id="kpi-total-revenue">$0</h3>
+                  <span class="kpi-trend positive" id="kpi-capacity-sub">0% Seat Fill</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="dashboard-grid">
+            <!-- Main Chart: Registrations & Capacity -->
+            <div class="dash-card grid-col-2">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title"><i class="fa-solid fa-chart-column"></i> Event Capacity & Registrations</h3>
+                  <p class="dash-card-subtitle">Real-time attendance capacity vs registered attendees per workshop</p>
+                </div>
+                <div class="badge badge-info">Live Updates</div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-events-attendance"></canvas>
+              </div>
+            </div>
+
+            <!-- Category Distribution Chart -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title"><i class="fa-solid fa-chart-pie"></i> Registrations by Domain</h3>
+                  <p class="dash-card-subtitle">Category popularity & interest</p>
+                </div>
+              </div>
+              <div class="chart-wrapper doughnut-wrapper">
+                <canvas id="chart-category-distribution"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Grid: Recent Activity & Upcoming Workshops -->
+          <div class="dashboard-grid bottom-grid">
+            <!-- Recent Registrations Feed -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h3>
+                  <p class="dash-card-subtitle">Latest attendee bookings and ticket issuances</p>
+                </div>
+                <button class="btn btn-link btn-sm" onclick="navigateToTab('registrations')">View All</button>
+              </div>
+              <div class="activity-feed" id="recent-activity-list">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Spotlight Events -->
+            <div class="dash-card grid-col-2">
+              <div class="dash-card-header">
+                <div>
+                  <h3 class="dash-card-title"><i class="fa-solid fa-fire"></i> High Demand Workshops</h3>
+                  <p class="dash-card-subtitle">Workshops filling up fast or nearing full capacity</p>
+                </div>
+                <button class="btn btn-link btn-sm" onclick="navigateToTab('events')">Browse All Events</button>
+              </div>
+              <div class="spotlight-list" id="spotlight-events-list">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: EVENTS & WORKSHOPS ================= -->
+        <section id="tab-events" class="tab-content">
+          <!-- Filter & Controls Toolbar -->
+          <div class="toolbar-card">
+            <div class="toolbar-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="events-search-input" placeholder="Search events by title, instructor, or location...">
+            </div>
+
+            <div class="toolbar-filters">
+              <div class="filter-group">
+                <label>Category:</label>
+                <select id="events-category-filter">
+                  <option value="all">All Domains</option>
+                  <option value="AI & Data Science">AI & Data Science</option>
+                  <option value="Web Development">Web Development</option>
+                  <option value="Cloud & DevOps">Cloud & DevOps</option>
+                  <option value="Cybersecurity">Cybersecurity</option>
+                  <option value="Design & UI/UX">Design & UI/UX</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label>Status:</label>
+                <select id="events-status-filter">
+                  <option value="all">All Statuses</option>
+                  <option value="Upcoming">Upcoming</option>
+                  <option value="Ongoing">Ongoing</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+
+              <div class="view-toggles">
+                <button class="view-btn active" id="view-grid-btn" title="Grid View">
+                  <i class="fa-solid fa-table-cells-large"></i>
+                </button>
+                <button class="view-btn" id="view-table-btn" title="Table View">
+                  <i class="fa-solid fa-list"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Events Grid View -->
+          <div class="events-grid-container" id="events-grid-view">
+            <!-- Event cards injected by JS -->
+          </div>
+
+          <!-- Events Table View -->
+          <div class="table-container" id="events-table-view" style="display: none;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Event Title & Category</th>
+                  <th>Date & Time</th>
+                  <th>Speaker / Instructor</th>
+                  <th>Location</th>
+                  <th>Capacity & Registered</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="events-table-body">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: REGISTRATIONS MANAGEMENT (ADMIN) ================= -->
+        <section id="tab-registrations" class="tab-content">
+          <div class="toolbar-card">
+            <div class="toolbar-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="regs-search-input" placeholder="Search by attendee name, email, or ticket code...">
+            </div>
+
+            <div class="toolbar-filters">
+              <div class="filter-group">
+                <label>Event:</label>
+                <select id="regs-event-filter">
+                  <option value="">All Events</option>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label>Status:</label>
+                <select id="regs-status-filter">
+                  <option value="all">All Statuses</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Checked-in">Checked-in</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+
+              <button class="btn btn-outline btn-sm admin-only" id="btn-export-csv-2">
+                <i class="fa-solid fa-download"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Registrations Table -->
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Attendee</th>
+                  <th>Event & Date</th>
+                  <th>Pass Type</th>
+                  <th>Organization</th>
+                  <th>Status</th>
+                  <th>Check-In Action</th>
+                  <th>Manage</th>
+                </tr>
+              </thead>
+              <tbody id="registrations-table-body">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: MY TICKETS & PASSES (STUDENT) ================= -->
+        <section id="tab-my-registrations" class="tab-content">
+          <div class="my-tickets-header">
+            <div>
+              <h2><i class="fa-solid fa-id-badge text-primary"></i> My Registered Passes & Digital Tickets</h2>
+              <p>Your confirmed event admissions, QR codes for entry, and booking history.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="navigateToTab('events')">
+              <i class="fa-solid fa-magnifying-glass"></i> Explore More Workshops
+            </button>
+          </div>
+
+          <div class="my-tickets-grid" id="my-tickets-grid-container">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- ================= TAB 5: QR CHECK-IN STATION (ADMIN) ================= -->
+        <section id="tab-scanner" class="tab-content">
+          <div class="scanner-container">
+            <div class="scanner-card">
+              <div class="scanner-header">
+                <div class="scanner-badge"><i class="fa-solid fa-qrcode"></i> Fast Gate Check-In</div>
+                <h2>QR Ticket Attendance Scanner</h2>
+                <p>Type or scan student ticket codes to verify admission and mark real-time attendance.</p>
+              </div>
+
+              <form id="form-scan-ticket" class="scanner-form">
+                <div class="input-with-button">
+                  <i class="fa-solid fa-barcode"></i>
+                  <input type="text" id="scan-ticket-input" placeholder="Scan or enter Ticket Code (e.g. TKT-XXXXXXXX)..." required autocomplete="off" autofocus>
+                  <button type="submit" class="btn btn-primary" id="btn-submit-scan">
+                    <i class="fa-solid fa-circle-check"></i> Validate & Check-In
+                  </button>
+                </div>
+              </form>
+
+              <!-- Scan Verification Feedback Box -->
+              <div id="scan-result-card" class="scan-result-card" style="display: none;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 6: ATTENDEE BOOKING PORTAL ================= -->
+        <section id="tab-portal" class="tab-content">
+          <div class="portal-wrapper">
+            <div class="portal-header-card">
+              <div class="portal-badge"><i class="fa-solid fa-sparkles"></i> Self-Service Registration</div>
+              <h2>Register for an Upcoming Workshop</h2>
+              <p>Reserve your seat in expert-led technical sessions, masterclasses, and networking symposiums.</p>
+            </div>
+
+            <div class="portal-grid">
+              <!-- Registration Form -->
+              <div class="portal-form-card">
+                <h3><i class="fa-solid fa-user-plus"></i> Attendee Information</h3>
+                <form id="portal-registration-form">
+                  <div class="form-group">
+                    <label for="portal-event-select">Select Workshop / Event <span class="req">*</span></label>
+                    <select id="portal-event-select" required>
+                      <option value="">-- Choose an Event --</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="portal-attendee-name">Full Name <span class="req">*</span></label>
+                      <input type="text" id="portal-attendee-name" placeholder="e.g. John Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="portal-attendee-email">Work or Academic Email <span class="req">*</span></label>
+                      <input type="email" id="portal-attendee-email" placeholder="e.g. john@university.edu" required>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="portal-attendee-phone">Phone Number</label>
+                      <input type="tel" id="portal-attendee-phone" placeholder="e.g. +1 555-0123">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="portal-attendee-org">Organization / Company / College</label>
+                      <input type="text" id="portal-attendee-org" placeholder="e.g. Tech Corp / Stanford">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="portal-ticket-type">Ticket Type</label>
+                    <select id="portal-ticket-type">
+                      <option value="Standard">Standard Pass</option>
+                      <option value="Student">Student Pass (Free/Discounted)</option>
+                      <option value="VIP">VIP All-Access Pass</option>
+                    </select>
+                  </div>
+
+                  <div class="form-footer" id="portal-submit-container">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="portal-submit-btn">
+                      <i class="fa-solid fa-circle-check"></i> Complete Registration
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Selected Event Preview Card -->
+              <div class="portal-preview-card" id="portal-event-preview">
+                <div class="preview-empty">
+                  <i class="fa-solid fa-calendar-arrow-down"></i>
+                  <h4>No Event Selected</h4>
+                  <p>Select an event from the form dropdown to view details, speaker info, schedule, and venue.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 7: MY CERTIFICATES (STUDENT) ================= -->
+        <section id="tab-certificates" class="tab-content">
+          <div class="my-tickets-header">
+            <div>
+              <h2><i class="fa-solid fa-award text-primary"></i> Earned Workshop Certificates</h2>
+              <p>Official verified completion credentials for workshops you attended and checked in to.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="navigateToTab('verify-credential')">
+              <i class="fa-solid fa-stamp"></i> Public Verification Portal
+            </button>
+          </div>
+
+          <div class="my-certificates-grid" id="my-certificates-grid-container">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- ================= TAB 8: PUBLIC CERTIFICATE VERIFICATION ================= -->
+        <section id="tab-verify-credential" class="tab-content">
+          <div class="scanner-container">
+            <div class="scanner-card">
+              <div class="scanner-badge"><i class="fa-solid fa-stamp"></i> Official Academic Credential Check</div>
+              <h2>Certificate Verification Portal</h2>
+              <p>Verify the authenticity and completion status of an official EventPulse workshop certificate.</p>
+
+              <form id="form-verify-cert" class="scanner-form">
+                <div class="input-with-button">
+                  <i class="fa-solid fa-certificate"></i>
+                  <input type="text" id="verify-cert-input" placeholder="Enter Certificate Code (e.g. CERT-XXXXXXXX)..." required autocomplete="off">
+                  <button type="submit" class="btn btn-primary" id="btn-submit-verify-cert">
+                    <i class="fa-solid fa-shield-check"></i> Verify Credential
+                  </button>
+                </div>
+              </form>
+
+              <!-- Verification Result Card -->
+              <div id="cert-result-card" class="scan-result-card" style="display: none;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 9: INTERACTIVE EVENT CALENDAR ================= -->
+        <section id="tab-calendar" class="tab-content">
+          <div class="calendar-wrapper">
+            <!-- Calendar Controls -->
+            <div class="calendar-header-bar">
+              <div class="calendar-nav-controls">
+                <button class="btn btn-secondary btn-sm" id="cal-prev-btn" title="Previous Month">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <h2 id="calendar-month-title">November 2026</h2>
+                <button class="btn btn-secondary btn-sm" id="cal-next-btn" title="Next Month">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button class="btn btn-outline btn-sm" id="cal-today-btn" style="margin-left: 8px;">
+                  Today
+                </button>
+              </div>
+
+              <!-- Calendar Category Filter -->
+              <div class="calendar-filters">
+                <select id="cal-category-filter" class="form-control-sm">
+                  <option value="all">All Disciplines</option>
+                  <option value="AI & Data Science">AI & Data Science</option>
+                  <option value="Web Development">Web Development</option>
+                  <option value="Cloud & DevOps">Cloud & DevOps</option>
+                  <option value="Cybersecurity">Cybersecurity</option>
+                  <option value="Design & UI/UX">Design & UI/UX</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Calendar Grid Container -->
+            <div class="calendar-grid-card">
+              <!-- Weekday Headers -->
+              <div class="calendar-weekdays-row">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+              </div>
+
+              <!-- Calendar Month Days -->
+              <div class="calendar-days-grid" id="calendar-days-container">
+                <!-- Dynamically rendered -->
+              </div>
+            </div>
+
+            <!-- Calendar Legend -->
+            <div class="calendar-legend-bar">
+              <span class="legend-item"><span class="legend-dot dot-ai"></span> AI & Data Science</span>
+              <span class="legend-item"><span class="legend-dot dot-web"></span> Web Development</span>
+              <span class="legend-item"><span class="legend-dot dot-cloud"></span> Cloud & DevOps</span>
+              <span class="legend-item"><span class="legend-dot dot-sec"></span> Cybersecurity</span>
+              <span class="legend-item"><span class="legend-dot dot-design"></span> Design & UI/UX</span>
+              <span class="legend-item" style="margin-left: auto;"><i class="fa-solid fa-circle-info text-primary"></i> Click any workshop chip for details & registration</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 10: RECOMMENDED FOR YOU (STUDENT) ================= -->
+        <section id="tab-recommendations" class="tab-content">
+          <div class="recommendations-container">
+            <!-- Preferences Customizer Banner -->
+            <div class="recommendation-hero-card">
+              <div class="hero-text">
+                <div class="portal-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Smart Recommendation Engine</div>
+                <h2>Workshops Tailored to Your Learning Path</h2>
+                <p>Personalized suggestions driven by your academic interests and workshop attendance history.</p>
+              </div>
+
+              <div class="interests-customizer-box">
+                <div class="interests-label">
+                  <i class="fa-solid fa-tags"></i> <strong>Select Your Interests:</strong>
+                  <span class="text-muted" style="font-size: 0.82rem; margin-left: 6px;">(Click tags to customize suggestions)</span>
+                </div>
+                <div class="interest-tags-grid" id="interest-tags-picker">
+                  <!-- Tag chips rendered dynamically -->
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-save-interests" style="margin-top: 10px;">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Preferences & Refresh
+                </button>
+              </div>
+            </div>
+
+            <!-- Recommended Events Grid -->
+            <div class="recommendations-results-header">
+              <h3><i class="fa-solid fa-bullseye text-primary"></i> Top Recommended Workshops</h3>
+              <span id="recom-results-count" class="badge badge-info">Calculating...</span>
+            </div>
+
+            <div class="events-grid" id="recommendations-grid-container">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 11: FEEDBACK & RATINGS (ADMIN) ================= -->
+        <section id="tab-feedback-admin" class="tab-content">
+          <div class="feedback-admin-wrapper">
+            <div class="feedback-admin-header">
+              <div>
+                <h2><i class="fa-solid fa-star-half-stroke text-warning"></i> Workshop Feedback & Quality Analytics</h2>
+                <p>Attendee evaluations, workshop satisfaction metrics, and verified student feedback.</p>
+              </div>
+            </div>
+
+            <!-- Feedback KPIs -->
+            <div class="kpi-grid" style="margin-bottom: 24px;">
+              <div class="kpi-card">
+                <div class="kpi-icon icon-amber">
+                  <i class="fa-solid fa-star"></i>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-value" id="kpi-global-rating">0.0</div>
+                  <div class="kpi-label">Average Satisfaction Rating</div>
+                  <div class="kpi-subtext" id="kpi-rating-scale">Scale: 1.0 - 5.0 Stars</div>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon icon-blue">
+                  <i class="fa-solid fa-comments"></i>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-value" id="kpi-total-reviews">0</div>
+                  <div class="kpi-label">Total Student Reviews</div>
+                  <div class="kpi-subtext">Verified attendee submissions</div>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon icon-emerald">
+                  <i class="fa-solid fa-award"></i>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-value" id="kpi-top-rated-title">-</div>
+                  <div class="kpi-label">Top Rated Workshop</div>
+                  <div class="kpi-subtext" id="kpi-top-rated-stars">Highest attendee score</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feedback-analytics-layout">
+              <!-- Top Rated Events Table -->
+              <div class="card feedback-table-card">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-ranking-star"></i> Workshop Ratings Leaderboard</h3>
+                </div>
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Workshop Title</th>
+                        <th>Category</th>
+                        <th>Reviews</th>
+                        <th>Average Rating</th>
+                      </tr>
+                    </thead>
+                    <tbody id="top-rated-events-tbody">
+                      <!-- Rendered by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Recent Student Reviews Feed -->
+              <div class="card feedback-feed-card">
+                <div class="card-header">
+                  <h3><i class="fa-solid fa-message-quote"></i> Live Student Reviews</h3>
+                </div>
+                <div class="reviews-feed-container" id="feedback-reviews-feed">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal 1: Auth Modal (Sign In & Sign Up) -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-auth-title"><i class="fa-solid fa-lock"></i> Account Access</h3>
+        <button class="modal-close" data-close="modal-auth">&times;</button>
+      </div>
+      
+      <!-- Tabs for Login vs Register -->
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="auth-tab-signin-btn">Sign In</button>
+        <button class="auth-tab-btn" id="auth-tab-signup-btn">Create Student Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="form-signin" class="auth-form-body">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="signin-email">Email Address <span class="req">*</span></label>
+            <input type="email" id="signin-email" placeholder="e.g. student@eventpulse.edu" required>
+          </div>
+          <div class="form-group">
+            <label for="signin-password">Password <span class="req">*</span></label>
+            <input type="password" id="signin-password" placeholder="Enter your password" required>
+          </div>
+
+          <!-- University Demo Quick Logins -->
+          <div class="demo-login-box">
+            <div class="demo-login-label">Quick Demo Access (1-Click):</div>
+            <div class="demo-btn-group">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-quick-admin">
+                <i class="fa-solid fa-user-shield"></i> Demo Admin
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-quick-student">
+                <i class="fa-solid fa-graduation-cap"></i> Demo Student
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-auth">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In</button>
+        </div>
+      </form>
+
+      <!-- Sign Up Form (Hidden by default) -->
+      <form id="form-signup" class="auth-form-body" style="display: none;">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="signup-name">Full Name <span class="req">*</span></label>
+            <input type="text" id="signup-name" placeholder="e.g. Jordan Smith" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-email">University / Work Email <span class="req">*</span></label>
+            <input type="email" id="signup-email" placeholder="e.g. jordan@university.edu" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-password">Password (min 6 characters) <span class="req">*</span></label>
+            <input type="password" id="signup-password" minlength="6" placeholder="Create a secure password" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-org">University / Organization</label>
+            <input type="text" id="signup-org" placeholder="e.g. MIT / Stanford">
+          </div>
+          <div class="form-group">
+            <label for="signup-interests">Areas of Interest</label>
+            <input type="text" id="signup-interests" placeholder="e.g. AI & Data Science, Cloud, Cybersecurity">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-auth">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Digital Ticket & QR Code Modal -->
+  <div class="modal-overlay" id="modal-ticket">
+    <div class="modal-box modal-ticket-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-qrcode"></i> Digital Admission Ticket</h3>
+        <button class="modal-close" data-close="modal-ticket">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-ticket-body">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-ticket">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Smart Waitlist Enrollment Modal -->
+  <div class="modal-overlay" id="modal-waitlist">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Join Workshop Waiting List</h3>
+        <button class="modal-close" data-close="modal-waitlist">&times;</button>
+      </div>
+      <form id="form-waitlist">
+        <input type="hidden" id="waitlist-event-id">
+        <div class="modal-body">
+          <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 0.88rem;">
+            This workshop is currently at full capacity. Join the waiting list to be automatically promoted when an existing seat is cancelled.
+          </p>
+          <div class="form-group">
+            <label>Workshop</label>
+            <input type="text" id="waitlist-event-title" readonly style="opacity: 0.8;">
+          </div>
+          <div class="form-group">
+            <label for="waitlist-name">Your Full Name <span class="req">*</span></label>
+            <input type="text" id="waitlist-name" required placeholder="Full Name">
+          </div>
+          <div class="form-group">
+            <label for="waitlist-email">Notification Email <span class="req">*</span></label>
+            <input type="email" id="waitlist-email" required placeholder="email@university.edu">
+          </div>
+          <div class="form-group">
+            <label for="waitlist-phone">Phone Number</label>
+            <input type="tel" id="waitlist-phone" placeholder="+1-555-0100">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-waitlist">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Join Waitlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Create / Edit Event Modal (Admin) -->
+  <div class="modal-overlay" id="modal-event">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-event-title"><i class="fa-solid fa-calendar-plus"></i> Create New Event</h3>
+        <button class="modal-close" data-close="modal-event">&times;</button>
+      </div>
+      <form id="form-event">
+        <input type="hidden" id="event-form-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="event-title-input">Event / Workshop Title <span class="req">*</span></label>
+            <input type="text" id="event-title-input" placeholder="e.g. Advanced Kubernetes & Service Mesh Masterclass" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="event-category-input">Category <span class="req">*</span></label>
+              <select id="event-category-input" required>
+                <option value="AI & Data Science">AI & Data Science</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Cloud & DevOps">Cloud & DevOps</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Design & UI/UX">Design & UI/UX</option>
+                <option value="Business & Leadership">Business & Leadership</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="event-speaker-input">Speaker / Instructor <span class="req">*</span></label>
+              <input type="text" id="event-speaker-input" placeholder="e.g. Dr. Priya Sharma" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="event-date-input">Date <span class="req">*</span></label>
+              <input type="date" id="event-date-input" required>
+            </div>
+
+            <div class="form-group">
+              <label for="event-time-input">Time Range <span class="req">*</span></label>
+              <input type="text" id="event-time-input" placeholder="e.g. 10:00 AM - 01:00 PM" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="event-location-input">Location / Venue <span class="req">*</span></label>
+              <input type="text" id="event-location-input" placeholder="e.g. Auditorium Hall B or Online (Zoom)" required>
+            </div>
+
+            <div class="form-group">
+              <label for="event-capacity-input">Capacity (Seats) <span class="req">*</span></label>
+              <input type="number" id="event-capacity-input" min="1" max="10000" placeholder="e.g. 50" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="event-price-input">Registration Fee ($) <span class="req">*</span></label>
+              <input type="number" id="event-price-input" min="0" step="0.01" value="0.00" required>
+            </div>
+
+            <div class="form-group">
+              <label for="event-status-input">Status</label>
+              <select id="event-status-input">
+                <option value="Upcoming">Upcoming</option>
+                <option value="Ongoing">Ongoing</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="event-image-input">Banner Image URL (Optional)</label>
+            <input type="url" id="event-image-input" placeholder="https://images.unsplash.com/...">
+          </div>
+
+          <div class="form-group">
+            <label for="event-desc-input">Workshop Description & Agenda</label>
+            <textarea id="event-desc-input" rows="3" placeholder="Provide syllabus, prerequisites, and workshop outcomes..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-event">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-event">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Quick Register Attendee Modal -->
+  <div class="modal-overlay" id="modal-register">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-plus"></i> Quick Register Attendee</h3>
+        <button class="modal-close" data-close="modal-register">&times;</button>
+      </div>
+      <form id="form-quick-register">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="quick-reg-event-select">Select Event <span class="req">*</span></label>
+            <select id="quick-reg-event-select" required>
+              <option value="">-- Choose an Event --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quick-reg-name">Attendee Full Name <span class="req">*</span></label>
+            <input type="text" id="quick-reg-name" placeholder="e.g. John Doe" required>
+          </div>
+
+          <div class="form-group">
+            <label for="quick-reg-email">Email Address <span class="req">*</span></label>
+            <input type="email" id="quick-reg-email" placeholder="e.g. john@example.com" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="quick-reg-phone">Phone</label>
+              <input type="tel" id="quick-reg-phone" placeholder="+1-555-0199">
+            </div>
+
+            <div class="form-group">
+              <label for="quick-reg-ticket">Ticket Type</label>
+              <select id="quick-reg-ticket">
+                <option value="Standard">Standard</option>
+                <option value="Student">Student</option>
+                <option value="VIP">VIP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="quick-reg-org">Organization / Affiliation</label>
+            <input type="text" id="quick-reg-org" placeholder="Company or University">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-register">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: View Event Attendees Details -->
+  <div class="modal-overlay" id="modal-attendees">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-attendees-event-title">Event Attendees</h3>
+          <p id="modal-attendees-event-meta" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;"></p>
+        </div>
+        <button class="modal-close" data-close="modal-attendees">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-container" style="max-height: 420px; overflow-y: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Attendee</th>
+                <th>Email</th>
+                <th>Ticket</th>
+                <th>Ticket Code</th>
+                <th>Status</th>
+                <th>Check-In Action</th>
+              </tr>
+            </thead>
+            <tbody id="modal-attendees-tbody">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-attendees">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Submit Event Feedback Modal -->
+  <div class="modal-overlay" id="modal-feedback">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3><i class="fa-solid fa-star text-warning"></i> Leave Workshop Feedback</h3>
+          <p id="modal-feedback-event-title" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;"></p>
+        </div>
+        <button class="modal-close" data-close="modal-feedback">&times;</button>
+      </div>
+      <form id="form-feedback">
+        <input type="hidden" id="feedback-event-id">
+        <input type="hidden" id="feedback-attendee-email">
+        <input type="hidden" id="feedback-attendee-name">
+        <input type="hidden" id="feedback-rating-value" value="5">
+
+        <div class="modal-body">
+          <div class="form-group" style="text-align: center; margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Your Rating <span class="req">*</span></label>
+            <div class="star-rating-widget" id="star-rating-container">
+              <i class="fa-solid fa-star active" data-rating="1"></i>
+              <i class="fa-solid fa-star active" data-rating="2"></i>
+              <i class="fa-solid fa-star active" data-rating="3"></i>
+              <i class="fa-solid fa-star active" data-rating="4"></i>
+              <i class="fa-solid fa-star active" data-rating="5"></i>
+            </div>
+            <div id="star-rating-label" style="font-weight: 700; color: #fbbf24; margin-top: 6px; font-size: 0.95rem;">5 Stars - Excellent!</div>
+          </div>
+
+          <div class="form-group">
+            <label for="feedback-comment">Written Review & Feedback</label>
+            <textarea id="feedback-comment" rows="4" placeholder="Share your experience, what you learned, instructor strengths, or recommendations for future students..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-feedback">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-feedback">
+            <i class="fa-solid fa-paper-plane"></i> Submit Feedback
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 8: View Workshop Reviews Modal -->
+  <div class="modal-overlay" id="modal-reviews">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-reviews-event-title">Workshop Student Reviews</h3>
+          <div id="modal-reviews-event-meta" style="margin-top: 4px;"></div>
+        </div>
+        <button class="modal-close" data-close="modal-reviews">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-reviews-list" class="reviews-feed-container" style="max-height: 440px; overflow-y: auto;">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-reviews">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: Event Details Popover (From Calendar & Recommendations) -->
+  <div class="modal-overlay" id="modal-event-details">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="badge-category" id="modal-details-category" style="margin-bottom: 6px; display: inline-block;">Category</span>
+          <h3 id="modal-details-title">Event Title</h3>
+        </div>
+        <button class="modal-close" data-close="modal-event-details">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-details-desc" style="color: var(--text-secondary); margin-bottom: 16px; font-size: 0.92rem;"></p>
+        
+        <div class="event-details-list" style="margin-bottom: 16px;">
+          <div class="detail-item"><i class="fa-regular fa-calendar text-primary"></i> <span id="modal-details-datetime"></span></div>
+          <div class="detail-item"><i class="fa-solid fa-location-dot text-primary"></i> <span id="modal-details-location"></span></div>
+          <div class="detail-item"><i class="fa-solid fa-chalkboard-user text-primary"></i> <span>Speaker: <strong id="modal-details-speaker"></strong></span></div>
+          <div class="detail-item"><i class="fa-solid fa-users text-primary"></i> <span>Capacity: <strong id="modal-details-capacity"></strong></span></div>
+          <div class="detail-item"><i class="fa-solid fa-tag text-primary"></i> <span>Price: <strong id="modal-details-price"></strong></span></div>
+        </div>
+
+        <div id="modal-details-rating-box" style="margin-bottom: 12px;"></div>
+      </div>
+      <div class="modal-footer" id="modal-details-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-event-details">Close</button>
+        <button type="button" class="btn btn-primary" id="modal-details-action-btn">Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10: In-App Notification Center Modal -->
+  <div class="modal-overlay" id="modal-notifications">
+    <div class="modal-box modal-md">
+      <div class="modal-header">
+        <div>
+          <h3><i class="fa-solid fa-bell text-primary"></i> Notifications & Activity</h3>
+          <p style="color: var(--text-muted); font-size: 0.82rem; margin-top: 2px;">Your registration confirmations, waitlist updates, reminders, and certificates.</p>
+        </div>
+        <button class="modal-close" data-close="modal-notifications">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="notifications-feed-list" class="reviews-feed-container" style="max-height: 420px; overflow-y: auto;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-notifications">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: Switch Workshop Modal (Semaphore Synchronization) -->
+  <div class="modal-overlay" id="modal-switch-event">
+    <div class="modal-box modal-md">
+      <div class="modal-header">
+        <div>
+          <h3><i class="fa-solid fa-arrow-right-arrow-left text-primary"></i> Switch Workshop Registration</h3>
+          <p style="color: var(--text-muted); font-size: 0.82rem; margin-top: 2px;">
+            Transfer your confirmed seat to an open workshop using atomic semaphore allocation.
+          </p>
+        </div>
+        <button class="modal-close" data-close="modal-switch-event">&times;</button>
+      </div>
+      <form id="form-switch-event">
+        <input type="hidden" id="switch-reg-id">
+        <input type="hidden" id="switch-source-event-id">
+
+        <div class="modal-body">
+          <!-- Current Workshop Card -->
+          <div class="switch-current-box" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px;">Current Registration</div>
+            <div id="switch-source-title" style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 4px;">Workshop Title</div>
+            <div id="switch-source-meta" style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 2px;">Date &bull; Time</div>
+          </div>
+
+          <!-- Destination Event Selector -->
+          <div class="form-group">
+            <label for="switch-target-event-select">Select Destination Workshop <span style="color: var(--accent-color); font-weight: normal; font-size: 0.8rem;">(Live Semaphore Availability)</span></label>
+            <select id="switch-target-event-select" class="form-control" required style="width: 100%; padding: 10px; background: rgba(15,23,42,0.8); border: 1px solid var(--border-color); border-radius: 6px; color: #fff;">
+              <option value="">-- Choose an Available Workshop --</option>
+              <!-- Populated dynamically with available seats and status badges -->
+            </select>
+          </div>
+
+          <!-- Destination Live Availability Preview -->
+          <div id="switch-target-preview" style="display: none; margin-top: 12px; padding: 12px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <span id="switch-target-status-badge" class="badge-availability available">Available</span>
+                <span id="switch-target-capacity-text" style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 8px;"></span>
+              </div>
+              <span id="switch-target-permits-badge" style="font-size: 0.8rem; font-family: monospace; color: #38bdf8;"></span>
+            </div>
+          </div>
+
+          <!-- Safeguard Notice -->
+          <div style="display: flex; gap: 10px; margin-top: 16px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: 6px; padding: 10px 14px; font-size: 0.82rem; color: #fcd34d;">
+            <i class="fa-solid fa-shield-halved" style="font-size: 1.1rem; margin-top: 2px;"></i>
+            <div>
+              <strong>Atomic Switch Guarantee:</strong> Your current registration will remain active if the destination workshop fills up or if the transfer cannot be completed.
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-switch-event">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-switch">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i> Confirm Switch
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Custom Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>

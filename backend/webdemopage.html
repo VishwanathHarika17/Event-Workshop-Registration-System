@@ -1,0 +1,74 @@
+<!--
+Design a food recipe web page using html
+apply css for layout and ingredient styling,and use javascript to toggle between steps in the recipe
+-->
+<html>
+    <head>
+        <title>Food Recipe Web Page</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 20px;
+            }
+            .recipe-container {
+                max-width: 800px;
+                margin: 0 auto;
+            }
+            .ingredient {
+                background-color: #f0f0f0;
+                padding: 10px;
+                margin: 5px 0;
+                border-radius: 5px;
+            }
+            .step {
+                display: none;
+            }
+            .step.active {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="recipe-container">
+            <h1>Delicious Chocolate Cake</h1>
+            <p>A simple and delicious chocolate cake recipe.</p>
+
+            <h2>Ingredients</h2>
+            <div class="ingredient">- 2 cups all-purpose flour</div>
+            <div class="ingredient">- 1 cup sugar</div>
+            <div class="ingredient">- 3 large eggs</div>
+            <div class="ingredient">- 1 cup milk</div>
+
+            <h2>Steps</h2>
+            <div class="step active" id="step1">
+                <h3>Step 1</h3>
+                <p>Preheat the oven to 350°F (175°C).</p>
+            </div>
+            <div class="step" id="step2">
+                <h3>Step 2</h3>
+                <p>Mix the dry ingredients in a large bowl.</p>
+            </div>
+            <div class="step" id="step3">
+                <h3>Step 3</h3>
+                <p>Combine the wet ingredients in another bowl.</p>
+            </div>
+
+            <button onclick="showStep(1)">Previous</button>
+            <button onclick="showStep(2)">Next</button>
+        </div>
+
+        <script>
+            function showStep(stepNumber) {
+                // Hide all steps
+                document.querySelectorAll('.step').forEach(step => {
+                    step.classList.remove('active');
+                });
+
+                // Show the selected step
+                document.getElementById(`step${stepNumber}`).cl
+            }
+        </script>
+    </body>
+</html>
+
+
